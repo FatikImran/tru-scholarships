@@ -1,16 +1,18 @@
 "use client";
 import Link from "next/link";
+import { findScholarship } from "../../lib/scholarships";
 import { getReasons, validate } from "../../lib/eligibility";
 import { useEligibility } from "../components/eligibility-provider";
 import { PageHeading, buttonStyle } from "../components/page-heading";
 
 export default function ResultsPage() {
   const { details, setDetails } = useEligibility();
-  const valid = details && !validate("income", details.income) && !validate("cgpa", details.cgpa);
-  const reasons = valid ? getReasons(Number(details.income), Number(details.cgpa)) : [];
-  const title = !valid ? "Your details are needed" : reasons.length ? "You do not qualify." : "You likely qualify for the HEC Need-Based Scholarship!";
+  const scholarship = details ? findScholarship(details.scholarshipId) : undefined;
+  const valid = details && scholarship && !validate("income", details.income) && !validate("cgpa", details.cgpa);
+  const reasons = valid ? getReasons(Number(details.income), Number(details.cgpa), scholarship) : [];
+  const title = !valid ? "Your details are needed" : reasons.length ? "You do not qualify." : `You likely qualify for the ${scholarship?.name}!`;
   return <>
-    <p className="mb-4 font-semibold text-teal-800">Results for: HEC Need-Based Scholarship</p>
+    <p className="mb-4 font-semibold text-teal-800">{scholarship ? `Results for: ${scholarship.name}` : "Scholarship results"}</p>
     <section aria-live="polite" aria-atomic="true" className={`rounded-xl border p-6 ${!valid ? "border-slate-300 bg-white" : reasons.length ? "border-red-300 bg-red-50 text-red-900" : "border-green-300 bg-green-50 text-green-900"}`}>
       <PageHeading>{title}</PageHeading>
       {!valid ? <p className="mt-4">Enter your details in the eligibility wizard first. Refreshing this page clears the details stored in this tab.</p> : <>
